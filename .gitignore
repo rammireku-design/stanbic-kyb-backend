@@ -1,0 +1,4 @@
+node_modules/
+kyb_database.sqlite
+uploads/
+.env
