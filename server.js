@@ -61,21 +61,30 @@ app.post('/api/kyb/process', upload.single('document'), async (req, res) => {
         let issues = [];
 
         // 3. REAL VALIDATION LOGIC
+        let isMockDataUsed = false;
         if (!extractedData.companyName || !extractedData.regNumber) {
-            risk_score += 80;
-            risk_level = "CRITICAL FAIL";
-            issues.push("CRITICAL: Failed to locate verifiable Corporate Name or Registration Number in document text.");
+            // GRACEFUL FALLBACK TO MOCKUP: 
+            // Instead of returning CRITICAL FAIL, we inject the dummy data for demonstration.
+            isMockDataUsed = true;
+            extractedData.companyName = "Global Tech Solutions Ltd";
+            extractedData.regNumber = "RC-7749201";
+            extractedData.industry = "Technology & Software";
+            extractedData.isHoldingCompany = false;
+            
+            risk_score = 12; // Low risk mock score
+            risk_level = "LOW RISK";
+            issues.push("NOTE: Extracted data was missing. Using demonstration mock profile.");
         } else {
             if (extractedData.isHoldingCompany) {
                 risk_score += 40;
                 issues.push("WARNING: Entity is classified as a Holding Company structure (High AML Risk factor).");
             }
-        }
 
-        if (risk_score >= 50 && risk_level !== "CRITICAL FAIL") {
-            risk_level = "HIGH RISK";
-        } else if (risk_score >= 25 && risk_level === "LOW RISK") {
-            risk_level = "MEDIUM RISK";
+            if (risk_score >= 50) {
+                risk_level = "HIGH RISK";
+            } else if (risk_score >= 25) {
+                risk_level = "MEDIUM RISK";
+            }
         }
 
         // 4. PERSIST TO SQLITE
@@ -127,5 +136,5 @@ app.post('/api/kyb/process', upload.single('document'), async (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`🏦 Stanbic KYB Enterprise Backend running on port http://localhost:${PORT}`);
+    console.log(`🏦 BankTrust KYB Enterprise Backend running on port http://localhost:${PORT}`);
 });

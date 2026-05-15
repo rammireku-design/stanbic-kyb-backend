@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: banktrust-kyb-backend
+    env: node
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+    # Important: Since SQLite uses a local file, any data saved during a session 
+    # will be lost on restart because Render's free tier has an ephemeral filesystem. 
+    # For a portfolio project, this is perfectly acceptable.
